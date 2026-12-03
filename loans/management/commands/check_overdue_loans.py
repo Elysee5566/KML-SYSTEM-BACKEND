@@ -304,8 +304,8 @@ class Command(BaseCommand):
 
                                 penalty_rate = (
                                     loan.loan_type
-                                    .late_payment_penalty_percentage
-                                    / Decimal("100")
+                                    .interest_rate
+                                    / Decimal("100")/Decimal("30")
                                 )
 
                                 daily_penalty = (
@@ -374,12 +374,13 @@ class Command(BaseCommand):
                                 and loan.defaulting_date
                             ):
                                 defaulting_date = loan.defaulting_date
-
+                                # print(defaulting_date, type(defaulting_date))
                                 if isinstance(defaulting_date, datetime):
                                     defaulting_date = defaulting_date.date()
 
-                                days_in_default = (today - defaulting_date).days
-
+                                # days_in_default = (today - defaulting_date).days
+                                days_in_default = (today - (loan.repayment_due_date)).days +  loan.loan_type.grace_period_days
+                                # print(loan.client.names, days_in_default, type(days_in_default))
                                 if days_in_default >= 30:
                                     loan.status = "to_be_reported"
                                     changed_fields.add("status")
