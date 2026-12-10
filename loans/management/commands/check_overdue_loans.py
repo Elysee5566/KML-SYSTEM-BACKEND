@@ -309,7 +309,7 @@ class Command(BaseCommand):
                                 )
 
                                 daily_penalty = (
-                                    loan.remaining_balance * penalty_rate
+                                    loan.loan_amount * penalty_rate
                                 ).quantize(Decimal("0.01"))
 
                                 if daily_penalty > Decimal("0.00"):

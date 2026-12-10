@@ -418,12 +418,23 @@ class LoanListView(generics.ListAPIView):
 
         search = self.request.query_params.get("search")
 
+        
+
+        print("SEARCH:", search)
+        print("BEFORE SEARCH:", queryset.count())
+
         if search:
-            queryset = queryset.filter(
-                Q(client__names__icontains=search)
-                | Q(loan_type__name__icontains=search)
-                | Q(id__icontains=search)
-            )
+            terms = search.split()
+            for term in terms:
+                queryset = queryset.filter(
+                    Q(client__names__icontains=term)
+                    | Q(client__user__first_name__icontains=term)
+                    | Q(client__user__last_name__icontains=term)
+                    | Q(loan_type__name__icontains=term)
+                    | Q(id__icontains=term)
+                )
+
+        print("AFTER SEARCH:", queryset.count())
 
         status = self.request.query_params.get("status")
 
@@ -524,16 +535,17 @@ class ExportLoansView(APIView):
         print("BEFORE SEARCH:", queryset.count())
 
         if search:
-            queryset = queryset.filter(
-                Q(client__names__icontains=search)
-                | Q(client__user__first_name__icontains=search)
-                | Q(client__user__last_name__icontains=search)
-                | Q(loan_type__name__icontains=search)
-                | Q(id__icontains=search)
-            )
+            terms = search.split()
+            for term in terms:
+                queryset = queryset.filter(
+                    Q(client__names__icontains=term)
+                    | Q(client__user__first_name__icontains=term)
+                    | Q(client__user__last_name__icontains=term)
+                    | Q(loan_type__name__icontains=term)
+                    | Q(id__icontains=term)
+                )
 
         print("AFTER SEARCH:", queryset.count())
-
         # STATUS
         status = request.query_params.get("status")
 
